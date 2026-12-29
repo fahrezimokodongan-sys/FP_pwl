@@ -1,16 +1,43 @@
 @extends('layout')
-@section('judul', 'Form Survei Keluarga')
+@php
+    $isEdit = !empty($editMode);
+@endphp
+@section('judul', $isEdit ? 'Edit Survei #' . $survei->id_survei : 'Form Survei Keluarga')
 @section('isi')
     @php
         $rentang = DB::table('rentang_desil')->orderBy('id_desil')->get();
         $batasAnggota = 20;
-        $oldAnggota = array_values(old('anggota', []));
+        $oldAnggota = array_values(old('anggota', $isEdit ? ($anggotaAwal ?? []) : []));
         $jumlahAwal = max(5, min($batasAnggota, count($oldAnggota)));
         $totalKriteria = $kriteria->count();
+        $nilaiNoKK = old('no_kk', $isEdit ? $survei->no_kk : '');
+        $nilaiAlamat = old('alamat', $isEdit ? $survei->alamat_lengkap : '');
+        $nilaiJawaban = old('jawaban', $isEdit ? ($jawabanAwal ?? []) : []);
     @endphp
 
-    <form id="form" method="POST" action="{{ url('survei') }}" class="grid lg:grid-cols-3 gap-6 items-start">
+    @if ($isEdit)
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 sm:p-5 flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+                <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </span>
+                <div>
+                    <p class="text-sm font-bold text-rose-900">Mode Revisi — Catatan Penolakan Verifikator</p>
+                    <p class="text-sm text-rose-800 mt-0.5">{{ $survei->catatan_verifikasi ?: 'Tidak ada catatan tambahan.' }}</p>
+                    <p class="text-xs text-rose-600 mt-1">Setelah disimpan, status survei otomatis kembali ke <b>Menunggu</b> untuk diverifikasi ulang.</p>
+                </div>
+            </div>
+            <a href="{{ url('/survei/'.$survei->id_survei) }}" class="text-xs font-semibold text-rose-700 hover:underline whitespace-nowrap">
+                <i class="fa-solid fa-arrow-left mr-1"></i>Kembali ke Detail
+            </a>
+        </div>
+    @endif
+
+    <form id="form" method="POST" action="{{ $isEdit ? url('survei/'.$survei->id_survei) : url('survei') }}" class="grid lg:grid-cols-3 gap-6 items-start">
         @csrf
+        @if ($isEdit)
+            @method('PUT')
+        @endif
         <div class="lg:col-span-2 space-y-6 min-w-0">
             {{-- 1. Data Kartu Keluarga --}}
             <div class="kartu p-6 space-y-4">
@@ -27,9 +54,12 @@
                         <label for="no_kk" class="text-xs font-medium text-slate-600">Nomor KK (16 digit) <span class="text-rose-500">*</span></label>
                         <span id="counter-kk" class="text-[11px] font-medium text-slate-400">0/16</span>
                     </div>
-                    <input id="no_kk" name="no_kk" value="{{ old('no_kk') }}" placeholder="Contoh: 3201012345670001"
-                        maxlength="16" inputmode="numeric" pattern="[0-9]{16}" required
-                        class="isian digit-only @error('no_kk') border-rose-400 bg-rose-50/40 @enderror">
+                    <input id="no_kk" name="no_kk" value="{{ $nilaiNoKK }}" placeholder="Contoh: 3201012345670001"
+                        maxlength="16" inputmode="numeric" pattern="[0-9]{16}" required @readonly($isEdit)
+                        class="isian digit-only {{ $isEdit ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : '' }} @error('no_kk') border-rose-400 bg-rose-50/40 @enderror">
+                    @if ($isEdit)
+                        <p class="text-[11px] text-slate-500 mt-1"><i class="fa-solid fa-lock mr-1"></i>Nomor KK tidak diubah saat revisi survei.</p>
+                    @endif
                     @error('no_kk')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -38,7 +68,7 @@
                 <div>
                     <label for="alamat" class="block text-xs font-medium text-slate-600 mb-1">Alamat Lengkap <span class="text-rose-500">*</span></label>
                     <textarea id="alamat" name="alamat" rows="2" placeholder="Jalan, RT/RW, Dusun, Desa/Kelurahan" required
-                        class="isian @error('alamat') border-rose-400 bg-rose-50/40 @enderror">{{ old('alamat') }}</textarea>
+                        class="isian @error('alamat') border-rose-400 bg-rose-50/40 @enderror">{{ $nilaiAlamat }}</textarea>
                     @error('alamat')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
                     @enderror
@@ -190,7 +220,7 @@
                                         <input type="radio" required name="jawaban[{{ $k->id_kriteria }}]"
                                             value="{{ $o->id_opsi }}" data-skor="{{ $o->nilai_skor }}"
                                             class="mt-0.5 accent-indigo-600"
-                                            @checked(old("jawaban.$k->id_kriteria") == $o->id_opsi)>
+                                            @checked(($nilaiJawaban[$k->id_kriteria] ?? null) == $o->id_opsi)>
                                         <span>{{ $o->deskripsi_opsi }}</span>
                                     </label>
                                 @endforeach
@@ -238,7 +268,7 @@
             </div>
 
             <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl transition-colors">
-                <i class="fa-solid fa-paper-plane mr-2"></i>Kirim Survei
+                <i class="fa-solid fa-paper-plane mr-2"></i>{{ $isEdit ? 'Simpan & Ajukan Ulang' : 'Kirim Survei' }}
             </button>
         </div>
     </form>
