@@ -23,12 +23,6 @@
             $kata = preg_split('/\s+/', trim($user->nama_lengkap));
             $inisial = strtoupper(mb_substr($kata[0] ?? 'U', 0, 1) . mb_substr($kata[1] ?? '', 0, 1));
         }
-        $roleBadge = [
-            'admin' => 'bg-amber-400/20 text-amber-200 border-amber-400/30',
-            'surveyor' => 'bg-sky-400/20 text-sky-200 border-sky-400/30',
-            'verifikator' => 'bg-emerald-400/20 text-emerald-200 border-emerald-400/30',
-        ][$role] ?? 'bg-indigo-800 text-indigo-100 border-indigo-700';
-
         $menu = [['/', 'fa-chart-pie', 'Dashboard', request()->is('/')]];
         if ($role === 'surveyor') {
             $menu[] = ['/survei', 'fa-clipboard-list', 'Form Survei Keluarga', request()->is('survei')];
@@ -36,7 +30,6 @@
         if ($role === 'verifikator') {
             $menu[] = ['/verifikasi', 'fa-check-double', 'Verifikasi Data', request()->is('verifikasi')];
         }
-        $menu[] = ['/profil', 'fa-user-gear', 'Profil Saya', request()->is('profil')];
     @endphp
 
     {{-- Backdrop mobile --}}
@@ -70,22 +63,10 @@
         </nav>
 
         @if ($user)
-            <div class="p-4 border-t border-indigo-900 space-y-3">
-                <a href="{{ url('/profil') }}" class="flex items-center gap-3 p-2.5 rounded-xl bg-indigo-900/60 hover:bg-indigo-900 transition-colors">
-                    @if (!empty($authAvatarUrl))
-                        <img src="{{ $authAvatarUrl }}" alt="Avatar {{ $user->nama_lengkap }}" class="w-10 h-10 rounded-full object-cover border border-indigo-400/50 shrink-0">
-                    @else
-                        <span class="w-10 h-10 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">{{ $inisial }}</span>
-                    @endif
-                    <div class="min-w-0">
-                        <p class="text-sm font-semibold text-white truncate">{{ $user->nama_lengkap }}</p>
-                        <span class="inline-block mt-0.5 text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full border {{ $roleBadge }}">{{ $role }}</span>
-                    </div>
-                </a>
-
+            <div class="p-4 border-t border-indigo-900">
                 <form method="POST" action="{{ url('/logout') }}">
                     @csrf
-                    <button class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-indigo-200 hover:text-white bg-indigo-900/40 hover:bg-rose-600/80 transition-colors">
+                    <button class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-indigo-200 hover:text-white bg-indigo-900/40 hover:bg-rose-600/80 transition-colors">
                         <i class="fa-solid fa-right-from-bracket"></i>
                         <span>Keluar</span>
                     </button>
@@ -111,7 +92,7 @@
 
             @if ($user)
                 <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                    <a href="{{ url('/profil') }}" class="flex items-center gap-2.5 pl-1 pr-3 py-1 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors">
+                    <a href="{{ url('/profil') }}" title="Edit Profil" class="flex items-center gap-2.5 pl-1 pr-3 py-1 rounded-full bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 transition-colors">
                         @if (!empty($authAvatarUrl))
                             <img src="{{ $authAvatarUrl }}" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-slate-200">
                         @else

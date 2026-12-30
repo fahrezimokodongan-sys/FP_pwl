@@ -4,12 +4,11 @@
 @php
     $user = $authUser;
     $role = $user->role;
-    $kata = preg_split('/\s+/', trim($user->nama_lengkap));
-    $inisial = strtoupper(mb_substr($kata[0] ?? 'U', 0, 1) . mb_substr($kata[1] ?? '', 0, 1));
+    $jam = now('Asia/Jakarta')->hour;
     $sapaanJam = match (true) {
-        now()->hour < 11 => 'Selamat pagi',
-        now()->hour < 15 => 'Selamat siang',
-        now()->hour < 18 => 'Selamat sore',
+        $jam < 11 => 'Selamat pagi',
+        $jam < 15 => 'Selamat siang',
+        $jam < 18 => 'Selamat sore',
         default => 'Selamat malam',
     };
     $subJudul = match ($role) {
@@ -19,45 +18,27 @@
     };
 @endphp
 
-{{-- Banner Sapaan + Profil --}}
+{{-- Banner Sapaan --}}
 <div class="kartu p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-indigo-950 via-indigo-900 to-indigo-800 text-white border-0">
-    <div class="flex items-center gap-4 min-w-0">
-        <a href="{{ url('/profil') }}" class="shrink-0 group relative">
-            @if (!empty($authAvatarUrl))
-                <img src="{{ $authAvatarUrl }}" alt="{{ $user->nama_lengkap }}" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border-2 border-indigo-300/60 shadow-md">
-            @else
-                <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-indigo-600 text-white text-xl font-bold flex items-center justify-center border-2 border-indigo-300/40 shadow-md">{{ $inisial }}</span>
-            @endif
-            <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white text-indigo-700 text-[10px] flex items-center justify-center shadow opacity-90 group-hover:opacity-100">
-                <i class="fa-solid fa-pen"></i>
-            </span>
-        </a>
-        <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-lg sm:text-xl font-bold truncate">{{ $sapaanJam }}, {{ $user->nama_lengkap }}!</h2>
-                <span class="text-[10px] font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-indigo-50">{{ $role }}</span>
-            </div>
-            <p class="text-xs sm:text-sm text-indigo-200 mt-1">{{ $subJudul }}</p>
+    <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold truncate">{{ $sapaanJam }}, {{ $user->nama_lengkap }}!</h2>
+            <span class="text-[10px] font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-indigo-50">{{ $role }}</span>
         </div>
+        <p class="text-xs sm:text-sm text-indigo-200 mt-1">{{ $subJudul }}</p>
     </div>
 
-    <div class="flex items-center gap-2 shrink-0">
-        @if ($role === 'surveyor')
-            <a href="{{ url('/survei') }}" class="inline-flex items-center gap-2 bg-white hover:bg-indigo-50 text-indigo-900 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-colors shadow-sm">
-                <i class="fa-solid fa-plus"></i>
-                <span>Input Survei Baru</span>
-            </a>
-        @elseif ($role === 'verifikator' && !$verif)
-            <a href="{{ url('/verifikasi') }}" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-indigo-950 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-colors shadow-sm">
-                <i class="fa-solid fa-check-double"></i>
-                <span>Buka Verifikasi ({{ $stats['menunggu'] }})</span>
-            </a>
-        @endif
-        <a href="{{ url('/profil') }}" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition-colors">
-            <i class="fa-solid fa-user-gear"></i>
-            <span class="hidden sm:inline">Profil</span>
+    @if ($role === 'surveyor')
+        <a href="{{ url('/survei') }}" class="inline-flex items-center gap-2 bg-white hover:bg-indigo-50 text-indigo-900 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-colors shadow-sm shrink-0">
+            <i class="fa-solid fa-plus"></i>
+            <span>Input Survei Baru</span>
         </a>
-    </div>
+    @elseif ($role === 'verifikator' && !$verif)
+        <a href="{{ url('/verifikasi') }}" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-indigo-950 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-colors shadow-sm shrink-0">
+            <i class="fa-solid fa-check-double"></i>
+            <span>Buka Verifikasi ({{ $stats['menunggu'] }})</span>
+        </a>
+    @endif
 </div>
 
 {{-- Peringatan Survei Ditolak (Khusus Surveyor) --}}
